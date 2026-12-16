@@ -2,20 +2,36 @@
 
 Translate messages, choose English and Persian plurals and mirror layout direction.
 
-Requires moi 0.34.0 or later in 0.x. Supports Windows x64, Android ARM64 and Android x86_64. Uses public moi libraries with no native plugins, permissions or external dependencies.
+This Scheme package uses public moi libraries. It adds no native plugin or permissions.
+
+**[0.1.0](https://github.com/moi-meta/moi-i18n/releases/tag/v0.1.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.34.0 or later in the 0.x series
+
+**Targets** Windows x64, Android ARM64 and Android x86-64
+
+## Use in a project
+
+Run from the directory containing `moi.json`.
 
 ```sh
 moi add moi-i18n@0.1.0
 ```
 
 ```scheme
-(import (prefix (moi-i18n) lang/))
-(lang/plural 'fa 3 "یادداشت" "یادداشت‌ها")
+(import moi-i18n:language)
+
+(def messages
+  '((en (hello . "Hello ~a"))
+    (fa (hello . "سلام ~a"))))
+
+(language/translate messages "fa-IR" 'hello "رضا")
+(language/plural 'fa 3 "یادداشت" "یادداشت‌ها")
 ```
 
-Use `(lang/translate '((en (hello . "Hello ~a")) (fa (hello . "سلام ~a"))) "fa-IR" 'hello "رضا")` for trusted format strings. Locale tags resolve to a base language, then English for missing keys. Missing translations in both languages raise an error.
+Use trusted format strings. The first call formats the Persian greeting. Locale tags resolve to a base language, then English for missing keys. Missing translations in both languages raise an error.
 
 `plural` selects between two **integer** cardinal forms for English or Persian. `number-text` groups integers and substitutes Persian digits for fa. `direction` returns rtl for fa, ar, he and ur. `orient` mirrors a list of layout children for those languages. Keep text in logical order and let the renderer shape it. This release has no date, currency, fractional plural or general CLDR data.
+
+See [Folio](https://github.com/moi-meta/moi/tree/main/examples/folio) for a working example.
 
 ## Development
 
