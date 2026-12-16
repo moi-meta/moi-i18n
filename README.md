@@ -4,16 +4,16 @@ Translate messages, choose English and Persian plurals and mirror layout directi
 
 This Scheme package uses public moi libraries. It adds no native plugin or permissions.
 
-**[0.1.0](https://github.com/moi-meta/moi-i18n/releases/tag/v0.1.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.34.0 or later in the 0.x series
+**[0.2.0](https://github.com/moi-meta/moi-i18n/releases/tag/v0.2.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.34.0 or later in the 0.x series
 
-**Targets** Windows x64, Android ARM64 and Android x86-64
+**Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
 
 ## Use in a project
 
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-i18n@0.1.0
+moi add moi-i18n@0.2.0
 ```
 
 ```scheme
