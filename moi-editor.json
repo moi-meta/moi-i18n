@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "libraries": {
+    "moi-i18n": {
+      "language": {
+        "summary": "Extract the lowercase base language of a locale string or symbol.",
+        "returns": "A symbol such as fa.",
+        "example": "(@ \"fa-IR\")"
+      },
+      "direction": {
+        "summary": "Choose reading direction for a locale.",
+        "returns": "The symbol rtl for Persian, Arabic, Hebrew and Urdu, otherwise ltr.",
+        "example": "(@ 'fa)"
+      },
+      "orient": {
+        "summary": "Arrange a list for a locale's reading direction.",
+        "returns": "The reversed list for RTL, otherwise the original list.",
+        "example": "(@ 'fa buttons)"
+      },
+      "translate": {
+        "summary": "Look up a message in a catalog, falling back to English. Supply arguments for format directives.",
+        "returns": "The translated message. Unknown keys raise an error.",
+        "example": "(@ messages 'en 'welcome name)"
+      },
+      "plural": {
+        "summary": "Choose one of two forms for an exact integer count in English or Persian.",
+        "returns": "The chosen value.",
+        "example": "(@ 'en total \"item\" \"items\")"
+      },
+      "number-text": {
+        "signatures": [
+          [
+            "locale",
+            "integer"
+          ]
+        ],
+        "summary": "Format an exact integer with digit grouping and locale-specific digits.",
+        "returns": "A display string.",
+        "example": "(@ 'fa 1234)"
+      }
+    }
+  }
+}

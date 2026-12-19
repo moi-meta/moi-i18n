@@ -4,16 +4,18 @@ Translate messages, choose English and Persian plurals and mirror layout directi
 
 This Scheme package uses public moi libraries. It adds no native plugin or permissions.
 
-**[0.2.0](https://github.com/moi-meta/moi-i18n/releases/tag/v0.2.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.34.0 or later in the 0.x series
+**[0.2.1](https://github.com/moi-meta/moi-i18n/releases/tag/v0.2.1)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.71.0 or later in the 0.x series
 
 **Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
+
+The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .` in your project to load it in VS Code and Zed. For an older SDK, keep the [previous release](https://github.com/moi-meta/moi-i18n/releases/tag/v0.2.0).
 
 ## Use in a project
 
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-i18n@0.2.0
+moi add moi-i18n@0.2.1
 ```
 
 ```scheme
