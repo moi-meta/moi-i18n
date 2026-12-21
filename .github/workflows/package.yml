@@ -1,0 +1,30 @@
+name: Package tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: package
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: moi-meta/moi
+          ref: a4c9c95364f01dfcd79ec25b40293a73bafe8748 # 0.75.1
+          path: sdk
+          persist-credentials: false
+      - name: Install the archive in a fresh project and run its public API tests
+        run: |
+          ./sdk/moi publish package --output out
+          ./sdk/moi new Reader --id org.moi.localetest
+          ./sdk/moi add out/moi-i18n-*.zip --project Reader
+          cp package/tests/catalog.moi Reader/tests/
+          ./sdk/moi test Reader

@@ -1,10 +1,10 @@
 # moi-i18n
 
-Translate messages, choose English and Persian plurals and mirror layout direction.
+Translate messages, select integer plural forms, mirror layout and format numbers and Gregorian dates.
 
 This Scheme package uses public moi libraries. It adds no native plugin or permissions.
 
-**[0.2.1](https://github.com/moi-meta/moi-i18n/releases/tag/v0.2.1)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.71.0 or later in the 0.x series
+**[0.3.0](https://github.com/moi-meta/moi-i18n/releases/tag/v0.3.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.71.0 or later in the 0.x series
 
 **Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
 
@@ -15,7 +15,7 @@ The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .`
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-i18n@0.2.1
+moi add moi-i18n@0.3.0
 ```
 
 ```scheme
@@ -27,11 +27,28 @@ moi add moi-i18n@0.2.1
 
 (language/translate messages "fa-IR" 'hello "رضا")
 (language/plural 'fa 3 "یادداشت" "یادداشت‌ها")
+(language/plural-category 'ar 3)  ; few
+(language/number-text 'fa 1234.5 2)  ; "۱٬۲۳۴٫۵۰"
+(language/date-text 'en-GB 2024 2 29)  ; "29/02/2024"
 ```
 
-Use trusted format strings. The first call formats the Persian greeting. Locale tags resolve to a base language, then English for missing keys. Missing translations in both languages raise an error.
+Use trusted format strings. The first call formats the Persian greeting. Lookup runs separately for each message. `(language/locale-chain "zh_Hant_TW")` returns `(zh-hant-tw zh-hant zh en)`. Matching ignores case and treats underscores as hyphens. Use one row per normalized tag. A missing key after English raises an error. This performs tag truncation, with no inferred regions or scripts.
 
-`plural` selects between two **integer** cardinal forms for English or Persian. `number-text` groups integers and substitutes Persian digits for fa. `direction` returns rtl for fa, ar, he and ur. `orient` mirrors a list of layout children for those languages. Keep text in logical order and let the renderer shape it. This release has no date, currency, fractional plural or general CLDR data.
+## Supported formats
+
+| Language | Integer categories | Digits and numeric Gregorian date |
+| --- | --- | --- |
+| English and fallback | one, other | Latin, MM/DD/YYYY or DD/MM/YYYY for en-GB |
+| Persian | one (0 or 1), other | Persian, YYYY/MM/DD |
+| Arabic | zero, one, two, few, many, other | Arabic-Indic, DD/MM/YYYY |
+| Chinese, Japanese | other | Latin, YYYY/MM/DD |
+| Korean | other | Latin, YYYY. MM. DD. |
+
+`plural-category` uses the absolute count and the integer subset of the [Unicode cardinal rules](https://www.unicode.org/cldr/charts/49/supplemental/language_plural_rules.html). `plural` maps every category except one to its last argument. Use a case on the category when more forms are needed. Fractions are unsupported for plurals.
+
+`number-text` groups integers in threes. Supply 0–12 decimal places for a finite real, with ties rounded to even. For exact decimal rounding use a rational such as `19999/20`. Dates require a valid Gregorian day in years 1–9999. The package does no time zone, currency, Solar Hijri or Islamic calendar conversion.
+
+`direction` returns rtl for fa, ar, he and ur. `orient` mirrors a list of layout children for those languages. Keep text in logical order and let the renderer shape it.
 
 See [Folio](https://github.com/moi-meta/moi/tree/main/examples/folio) for a working example.
 

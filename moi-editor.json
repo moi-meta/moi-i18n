@@ -17,26 +17,36 @@
         "returns": "The reversed list for RTL, otherwise the original list.",
         "example": "(@ 'fa buttons)"
       },
+      "locale-chain": {
+        "summary": "Normalize a string or symbol locale, then visit successively shorter tags and finally English.",
+        "returns": "A list of lowercase symbols in lookup order.",
+        "example": "(@ \"zh_Hant_TW\")"
+      },
       "translate": {
-        "summary": "Look up a message in a catalog, falling back to English. Supply arguments for format directives.",
+        "summary": "Look up a key from the most specific locale through its parents and English. Use trusted catalog format strings.",
         "returns": "The translated message. Unknown keys raise an error.",
         "example": "(@ messages 'en 'welcome name)"
       },
       "plural": {
-        "summary": "Choose one of two forms for an exact integer count in English or Persian.",
+        "summary": "Choose one for an exact integer in the one category, otherwise other. For all six Arabic forms use plural-category.",
         "returns": "The chosen value.",
         "example": "(@ 'en total \"item\" \"items\")"
       },
+      "plural-category": {
+        "summary": "Classify an exact integer for en, fa, ar, zh, ja or ko. Other languages use English rules.",
+        "returns": "One of zero, one, two, few, many or other.",
+        "example": "(@ 'ar 12)"
+      },
+      "date-text": {
+        "summary": "Format a validated Gregorian year (1–9999), month and day with localized digits and order. No calendar conversion.",
+        "returns": "A numeric date string.",
+        "example": "(@ 'fa 2026 3 21)"
+      },
       "number-text": {
-        "signatures": [
-          [
-            "locale",
-            "integer"
-          ]
-        ],
-        "summary": "Format an exact integer with digit grouping and locale-specific digits.",
+        "signatures": [["locale", "integer"], ["locale", "number", "places"]],
+        "summary": "Group an exact integer or round a finite real to 0–12 decimal places, ties to even. Localize Persian and Arabic digits.",
         "returns": "A display string.",
-        "example": "(@ 'fa 1234)"
+        "example": "(@ 'fa 1234.5 2)"
       }
     }
   }

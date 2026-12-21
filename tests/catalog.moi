@@ -1,0 +1,12 @@
+(import
+  (open moi/test)
+  moi-i18n:locale)
+
+(test "The installed package resolves regional messages and date and number formats"
+  (def messages '((en (name . "Note")) (fa (name . "یادداشت"))))
+  (expect (locale/translate messages "fa_IR" :name) => "یادداشت")
+  (expect (locale/locale-chain "zh-Hant-TW") => '(zh-hant-tw zh-hant zh en))
+  (expect (locale/direction :fa) => :rtl)
+  (expect (locale/plural-category :ar 7) => :few)
+  (expect (locale/number-text :fa 1234.5 2) => "۱٬۲۳۴٫۵۰")
+  (expect (locale/date-text :ja 2024 2 29) => "2024/02/29"))
