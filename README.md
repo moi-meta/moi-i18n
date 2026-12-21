@@ -1,10 +1,10 @@
 # moi-i18n
 
+Use [moi-i18n 0.4.0](https://github.com/moi-meta/moi-i18n/tree/v0.4.0) with [moi 0.85](https://github.com/moi-meta/moi/blob/v0.85.0/docs/sdk-upgrades.md). The catalog also admits 1.0.0-rc.1, 1.0.0-rc.2 and stable 1.0.x. For an older SDK, keep [0.3.0](https://github.com/moi-meta/moi-i18n/tree/v0.3.0) and its original pins.
+
 Translate messages, select integer plural forms, mirror layout and format numbers and Gregorian dates.
 
 This Scheme package uses public moi libraries. It adds no native plugin or permissions.
-
-**[0.3.0](https://github.com/moi-meta/moi-i18n/releases/tag/v0.3.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.71.0 or later in the 0.x series
 
 **Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
 
@@ -15,7 +15,7 @@ The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .`
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-i18n@0.3.0
+moi add moi-i18n@0.4.0
 ```
 
 ```scheme
