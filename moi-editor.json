@@ -1,52 +1,178 @@
 {
-  "schema": 1,
+  "schema": 2,
   "libraries": {
     "moi-i18n": {
       "language": {
         "summary": "Extract the lowercase base language of a locale string or symbol.",
         "returns": "A symbol such as fa.",
-        "example": "(@ \"fa-IR\")"
+        "example": "(@ \"fa-IR\")",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          }
+        },
+        "since": "0.1.0"
       },
       "direction": {
         "summary": "Choose reading direction for a locale.",
         "returns": "The symbol rtl for Persian, Arabic, Hebrew and Urdu, otherwise ltr.",
-        "example": "(@ 'fa)"
+        "example": "(@ 'fa)",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          }
+        },
+        "since": "0.1.0"
       },
       "orient": {
         "summary": "Arrange a list for a locale's reading direction.",
         "returns": "The reversed list for RTL, otherwise the original list.",
-        "example": "(@ 'fa buttons)"
+        "example": "(@ 'fa buttons)",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          },
+          "items": {
+            "type": "list",
+            "description": "Items in logical order."
+          }
+        },
+        "since": "0.1.0"
       },
       "locale-chain": {
         "summary": "Normalize a string or symbol locale, then visit successively shorter tags and finally English.",
         "returns": "A list of lowercase symbols in lookup order.",
-        "example": "(@ \"zh_Hant_TW\")"
+        "example": "(@ \"zh_Hant_TW\")",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          }
+        }
       },
       "translate": {
         "summary": "Look up a key from the most specific locale through its parents and English. Use trusted catalog format strings.",
         "returns": "The translated message. Unknown keys raise an error.",
-        "example": "(@ messages 'en 'welcome name)"
+        "example": "(@ messages 'en 'welcome name)",
+        "parameters": {
+          "catalog": {
+            "type": "association list",
+            "description": "Translations grouped by locale."
+          },
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          },
+          "key": {
+            "type": "symbol",
+            "description": "Translation identifier."
+          },
+          "args": {
+            "type": "values",
+            "description": "Arguments consumed by the selected format string."
+          }
+        },
+        "since": "0.1.0"
       },
       "plural": {
         "summary": "Choose one for an exact integer in the one category, otherwise other. For all six Arabic forms use plural-category.",
         "returns": "The chosen value.",
-        "example": "(@ 'en total \"item\" \"items\")"
+        "example": "(@ 'en total \"item\" \"items\")",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Exact quantity used for plural selection."
+          },
+          "one": {
+            "type": "value",
+            "description": "Result for the singular category."
+          },
+          "other": {
+            "type": "value",
+            "description": "Result for other categories."
+          }
+        },
+        "since": "0.1.0"
       },
       "plural-category": {
         "summary": "Classify an exact integer for en, fa, ar, zh, ja or ko. Other languages use English rules.",
         "returns": "One of zero, one, two, few, many or other.",
-        "example": "(@ 'ar 12)"
+        "example": "(@ 'ar 12)",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Exact quantity used for plural selection."
+          }
+        }
       },
       "date-text": {
         "summary": "Format a validated Gregorian year (1–9999), month and day with localized digits and order. No calendar conversion.",
         "returns": "A numeric date string.",
-        "example": "(@ 'fa 2026 3 21)"
+        "example": "(@ 'fa 2026 3 21)",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          },
+          "year": {
+            "type": "integer",
+            "description": "Year in the selected calendar."
+          },
+          "month": {
+            "type": "integer",
+            "description": "Month numbered from 1 through 12."
+          },
+          "day": {
+            "type": "integer",
+            "description": "Day numbered from 1 within the month."
+          }
+        }
       },
       "number-text": {
-        "signatures": [["locale", "integer"], ["locale", "number", "places"]],
+        "signatures": [
+          [
+            "locale",
+            "integer"
+          ],
+          [
+            "locale",
+            "number",
+            "places"
+          ]
+        ],
         "summary": "Group an exact integer or round a finite real to 0–12 decimal places, ties to even. Localize Persian and Arabic digits.",
         "returns": "A display string.",
-        "example": "(@ 'fa 1234.5 2)"
+        "example": "(@ 'fa 1234.5 2)",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Language or locale identifier."
+          },
+          "integer": {
+            "type": "integer",
+            "description": "Whole number to format."
+          },
+          "number": {
+            "type": "real",
+            "description": "Finite value to round and format."
+          },
+          "places": {
+            "type": "integer",
+            "description": "Fractional digits from 0 to 12."
+          }
+        },
+        "since": "0.1.0"
       }
     }
   }

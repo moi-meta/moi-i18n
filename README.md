@@ -1,6 +1,8 @@
 # moi-i18n
 
-Use [moi-i18n 0.4.0](https://github.com/moi-meta/moi-i18n/tree/v0.4.0) with [moi 0.85](https://github.com/moi-meta/moi/blob/v0.85.0/docs/sdk-upgrades.md). The catalog also admits 1.0.0-rc.1, 1.0.0-rc.2 and stable 1.0.x. For an older SDK, keep [0.3.0](https://github.com/moi-meta/moi-i18n/tree/v0.3.0) and its original pins.
+Translate regional messages, choose integer plurals and format localized numbers and Gregorian dates.
+
+**0.5.0** for moi 1.1 · [API reference](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-i18n@0.5.0) · [For moi 1.0.x](https://github.com/moi-meta/moi-i18n/tree/v0.4.0)
 
 Translate messages, select integer plural forms, mirror layout and format numbers and Gregorian dates.
 
@@ -8,14 +10,14 @@ This Scheme package uses public moi libraries. It adds no native plugin or permi
 
 **Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
 
-The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .` in your project to load it in VS Code and Zed. For an older SDK, keep the [previous release](https://github.com/moi-meta/moi-i18n/releases/tag/v0.2.0).
+The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .` in your project to load it in VS Code and Zed.
 
 ## Use in a project
 
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-i18n@0.4.0
+moi add moi-i18n@0.5.0
 ```
 
 ```scheme
@@ -55,3 +57,23 @@ See [Folio](https://github.com/moi-meta/moi/tree/main/examples/folio) for a work
 ## Development
 
 For the host checks, use [moi 0.61.0 or later](https://github.com/moi-meta/moi/blob/main/docs/testing.md#testing-an-app). Run `scheme --libdirs "src;../moi/scheme" --script tests/check.ss` from this repository beside a moi checkout. On Unix use a colon between directories. Build a deterministic archive with `moi publish . --output out`. The [MIT license](LICENSE) covers this package.
+
+## Public API
+
+Select a call for its parameters, return value, examples and source. For local help use `moi api list moi-i18n`.
+
+### `moi-i18n`
+
+`(import moi-i18n:i18n)`
+
+| Call | Purpose |
+| --- | --- |
+| [`(i18n/date-text locale year month day)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/date-text) | Format a validated Gregorian year (1–9999), month and day with localized digits and order. No calendar conversion. |
+| [`(i18n/direction locale)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/direction) | Choose reading direction for a locale. |
+| [`(i18n/language locale)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/language) | Extract the lowercase base language of a locale string or symbol. |
+| [`(i18n/locale-chain locale)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/locale-chain) | Normalize a string or symbol locale, then visit successively shorter tags and finally English. |
+| [`(i18n/number-text locale integer)`<br>`(i18n/number-text locale number places)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/number-text) | Group an exact integer or round a finite real to 0–12 decimal places, ties to even. Localize Persian and Arabic digits. |
+| [`(i18n/orient locale items)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/orient) | Arrange a list for a locale's reading direction. |
+| [`(i18n/plural locale count one other)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/plural) | Choose one for an exact integer in the one category, otherwise other. For all six Arabic forms use plural-category. |
+| [`(i18n/plural-category locale count)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/plural-category) | Classify an exact integer for en, fa, ar, zh, ja or ko. Other languages use English rules. |
+| [`(i18n/translate catalog locale key args ...)`](https://moi-meta.github.io/moi/v1.1.0/#moi-i18n@0.5.0/translate) | Look up a key from the most specific locale through its parents and English. Use trusted catalog format strings. |
