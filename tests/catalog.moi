@@ -10,3 +10,13 @@
   (expect (locale/plural-category :ar 7) => :few)
   (expect (locale/number-text :fa 1234.5 2) => "۱٬۲۳۴٫۵۰")
   (expect (locale/date-text :ja 2024 2 29) => "2024/02/29"))
+
+(test "Mixed keyboards and complete numeric fields"
+  (expect (locale/ascii-digits "A۰١") => "A01")
+  (expect (locale/localize-digits :fa "A01") => "A۰۱")
+  (expect (locale/parse-number :fa "−۱٬۲۳۴٫۵") => -2469/2)
+  (expect (locale/parse-number :ar "١٢٫٥٠") => 25/2)
+  (expect (locale/parse-number :en "12,34") => #f)
+  (for-each (fn [lang]
+      (expect (locale/parse-number lang (locale/number-text lang -12345/8 3)) => -12345/8))
+    '(en fa ar)))

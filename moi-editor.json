@@ -139,6 +139,50 @@
           }
         }
       },
+      "ascii-digits": {
+        "summary": "Convert Latin, Persian and Arabic-Indic decimal digits to ASCII. Use for search keys or identifiers. Punctuation, signs, separators and other scripts stay unchanged.",
+        "returns": "A string, possibly the original when no conversion is needed.",
+        "example": "(@ \"B۲٣\")",
+        "parameters": {
+          "text": {
+            "type": "string",
+            "description": "Original text, including any leading zeroes."
+          }
+        },
+        "since": "0.7.0"
+      },
+      "localize-digits": {
+        "summary": "Convert Latin, Persian and Arabic-Indic digits to Persian for fa, Arabic-Indic for ar, or ASCII otherwise. Keep all other characters unchanged. Use number-text for grouping and rounding.",
+        "returns": "A string, possibly the original when no conversion is needed.",
+        "example": "(@ :fa \"A-007\")",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Target language or locale, such as fa-IR."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text with digits from any of the three supported scripts."
+          }
+        },
+        "since": "0.7.0"
+      },
+      "parse-number": {
+        "summary": "Parse a complete signed decimal with Latin, Persian or Arabic-Indic digits. Use comma grouping and a period, or ٬ and ٫ together for fa and ar. Require three digits per group after the first. Accept +, - or −. Keep partial edits, units and range checks in the app.",
+        "returns": "An exact integer or rational, or #f for malformed, incomplete or oversized input. Zero is valid.",
+        "example": "(@ :fa \"−۱٬۲۳۴٫۵۰\")",
+        "parameters": {
+          "locale": {
+            "type": "string or symbol",
+            "description": "Controls permitted separators. Regional tags use their base language."
+          },
+          "text": {
+            "type": "string",
+            "description": "Up to 4096 characters including surrounding whitespace. No exponent or suffix."
+          }
+        },
+        "since": "0.7.0"
+      },
       "number-text": {
         "signatures": [
           [

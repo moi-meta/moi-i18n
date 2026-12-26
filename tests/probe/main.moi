@@ -1,0 +1,18 @@
+(import
+  moi
+  moi-i18n:i18n
+  (open moi/test))
+
+(test "Compiled localized numbers preserve exact results"
+  (expect (i18n/ascii-digits "معرّف ۱2٣") => "معرّف 123")
+  (expect (i18n/localize-digits :ar "001.۲") => "٠٠١.٢")
+  (expect (i18n/parse-number :fa "−۱٬۲۳۴٫۵") => -2469/2)
+  (expect (i18n/parse-number :ar "١٬٢٣٫٤") => #f)
+  (expect (i18n/parse-number :en "1,23,456") => #f)
+  (for-each (fn [lang]
+      (expect (i18n/parse-number lang (i18n/number-text lang 900719925474099301/100 2))
+        => 900719925474099301/100))
+    '(en fa ar)))
+
+(moi/log-line "PASS package probe")
+(moi/run 0 (fn [model event] model) (fn [model] (moi/clear #x202035)))

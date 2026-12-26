@@ -1,6 +1,7 @@
 (library (moi-i18n)
   (export language direction orient translate locale-chain
-          plural plural-category number-text date-text)
+          plural plural-category number-text date-text ascii-digits
+          localize-digits parse-number)
   (import (chezscheme))
   (define (string-map proc s)
     (let ([out (make-string (string-length s))])
@@ -60,13 +61,80 @@
   (define (plural locale count one other)
     (if (eq? (plural-category locale count) 'one) one other))
 
+  (define (decimal-value c)
+    (let ([n (char->integer c)])
+      (cond [(<= 48 n 57) (- n 48)]
+            [(<= #x6f0 n #x6f9) (- n #x6f0)]
+            [(<= #x660 n #x669) (- n #x660)]
+            [else #f])))
+  ;; Search keys often need no conversion. Allocate a copy only when
+  ;; the first differing digit appears, preserving all other characters.
   (define (digits lang s)
     (define zero (case lang [(fa) #x6f0] [(ar) #x660] [else 48]))
-    (if (= 48 zero) s
-        (string-map
-          (lambda (c)
-            (if (char<=? #\0 c #\9)
-                (integer->char (+ zero (- (char->integer c) 48))) c)) s)))
+    (define end (string-length s))
+    (let loop ([i 0] [out #f])
+      (if (= i end) (or out s)
+          (let* ([c (string-ref s i)] [d (decimal-value c)])
+            (if (and d (not (= (char->integer c) (+ zero d))))
+                (let ([out (or out (string-copy s))])
+                  (string-set! out i (integer->char (+ zero d)))
+                  (loop (+ i 1) out))
+                (loop (+ i 1) out))))))
+  (define (ascii-digits text) (digits 'en text))
+  (define (localize-digits locale text) (digits (language locale) text))
+
+  ;; Parse a complete field, keeping decimals exact. Never pass user
+  ;; input to a Scheme reader or strip group separators before validation.
+  (define (parse-number locale text)
+    (define arabic? (memq (language locale) '(fa ar)))
+    (define len (string-length text))
+    (define (at i) (and (< i len) (string-ref text i)))
+    (define (sign? c) (memv c '(#\+ #\- #\−)))
+    (define (prefix i)
+      (cond [(and (< i len) (char-whitespace? (at i))) (prefix (+ i 1))]
+            [(and (memv (at i) '(#\x61c #\x200e #\x200f)) (sign? (at (+ i 1)))) (+ i 1)]
+            [else i]))
+    (define (end? i)
+      (or (= i len) (and (char-whitespace? (at i)) (end? (+ i 1)))))
+    ;; Grow the bignum once per 15 digits. The current block and its
+    ;; multiplier fit in a fixnum on all supported 64-bit targets.
+    (define high 0)
+    (define block 0)
+    (define factor 1)
+    (define (push! d)
+      (when (= factor 1000000000000000)
+        (set! high (+ (* high factor) block))
+        (set! block 0)
+        (set! factor 1))
+      (set! block (+ (* block 10) d))
+      (set! factor (* factor 10)))
+    (define (value)
+      (if (zero? high) block (+ (* high factor) block)))
+    (define (fraction i places)
+      (cond [(and (< i len) (decimal-value (at i)))
+             => (lambda (d) (push! d) (fraction (+ i 1) (+ places 1)))]
+            [else (and (> places 0) (end? i) (/ (value) (expt 10 places)))]))
+    ;; After a separator, require groups of exactly three. The first
+    ;; separator selects the punctuation convention for the entire field.
+    (define (whole i count group)
+      (define c (at i))
+      (define complete? (or (not group) (= count 3)))
+      (cond [(and c (decimal-value c))
+             => (lambda (d)
+                  (and (or (not group) (< count 3))
+                       (begin (push! d) (whole (+ i 1) (+ count 1) group))))]
+            [(or (eqv? c #\,) (and arabic? (eqv? c #\٬)))
+             (and (if group (and (eqv? group c) complete?) (<= 1 count 3))
+                  (whole (+ i 1) 0 c))]
+            [(or (eqv? c #\.) (and arabic? (eqv? c #\٫)))
+             (and complete?
+                  (or (not group) (eqv? c (if (char=? group #\,) #\. #\٫)))
+                  (fraction (+ i 1) 0))]
+            [else (and complete? (> count 0) (end? i) (value))]))
+    (and (<= 1 len 4096)
+         (let* ([start (prefix 0)] [sign (at start)]
+                [n (whole (if (sign? sign) (+ start 1) start) 0 #f)])
+           (and n (if (memv sign '(#\- #\−)) (- n) n)))))
   (define (padded n width)
     (let ([s (number->string n)])
       (string-append (make-string (max 0 (- width (string-length s))) #\0) s)))

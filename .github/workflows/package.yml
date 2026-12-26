@@ -7,7 +7,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, macos-15-intel]
+        include:
+          - {os: ubuntu-24.04, machine: ta6le}
+          - {os: macos-15, machine: tarm64osx}
+          - {os: macos-15-intel, machine: ta6osx}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -18,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: moi-meta/moi
-          ref: dbb496bc3ff004056c2c8f90c1fdab5ff9abb585 # moi 2.0.0-beta.1 resolver
+          ref: 4f1888f1d650d5663046d90f44cec34e6192c225 # moi 2.11.0
           path: sdk
           persist-credentials: false
       - name: Install the archive in a fresh project and run its public API tests
@@ -28,3 +31,11 @@ jobs:
           ./sdk/moi add out/moi-i18n-*.zip --project Reader
           cp package/tests/catalog.moi Reader/tests/
           ./sdk/moi test Reader
+      - name: Run numeric regressions and report benchmark medians
+        env:
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          chez="$HOME/.moi/sdk/csv10.4.1/$MACHINE"
+          export SCHEMEHEAPDIRS="$chez/boot/$MACHINE"
+          "$chez/bin/$MACHINE/scheme" --libdirs package/src:sdk/scheme --script package/tests/check.ss
+          "$chez/bin/$MACHINE/scheme" --libdirs package/src:sdk/scheme --script package/tests/bench.ss
