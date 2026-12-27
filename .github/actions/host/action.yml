@@ -1,0 +1,16 @@
+name: i18n host checks
+description: Exercise package-specific i18n behavior in the shared host workflow.
+runs:
+  using: composite
+  steps:
+    - name: Check archive installation and report numeric benchmarks
+      shell: bash
+      run: |
+        ./sdk/moi new Reader --id org.moi.localetest
+        ./sdk/moi add out/moi-i18n-*.zip --project Reader
+        cp package/tests/catalog.moi Reader/tests/
+        ./sdk/moi test Reader
+        MACHINE=ta6le
+        chez="$HOME/.moi/sdk/csv10.4.1/$MACHINE"
+        export SCHEMEHEAPDIRS="$chez/boot/$MACHINE"
+        "$chez/bin/$MACHINE/scheme" --libdirs package/src:sdk/scheme --script package/tests/bench.ss

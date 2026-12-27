@@ -1,5 +1,14 @@
 name: Package tests
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'moi-*.json']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 permissions:
   contents: read
 jobs:
@@ -8,7 +17,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04, machine: ta6le}
           - {os: macos-15, machine: tarm64osx}
           - {os: macos-15-intel, machine: ta6osx}
     runs-on: ${{ matrix.os }}
@@ -24,6 +32,10 @@ jobs:
           ref: 4f1888f1d650d5663046d90f44cec34e6192c225 # moi 2.11.0
           path: sdk
           persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.moi/sdk/csv10.4.1
+          key: chez-v1-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('sdk/tools/bootstrap.sh', 'sdk/tools/cli/host.c', 'sdk/tools/packages.json') }}
       - name: Install the archive in a fresh project and run its public API tests
         run: |
           ./sdk/moi publish package --output out
